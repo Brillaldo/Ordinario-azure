@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontend - Proyecto Ordinario</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; background-color: #f4f7f6; color: #333; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        h1 { color: #0078D4; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        button { padding: 10px 20px; background-color: #0078D4; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; transition: background-color 0.3s; }
+        button:hover { background-color: #005A9E; }
+        pre { background: #2d2d2d; color: #ccc; padding: 15px; border-radius: 4px; overflow-x: auto; font-family: Consolas, monospace; }
+        .config-box { margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; background: #fafafa; border-radius: 4px; border-left: 4px solid #0078D4; }
+        input[type="text"] { width: 100%; padding: 10px; margin-top: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+        .status { margin-top: 10px; font-weight: bold; }
+        .success { color: #107c10; }
+        .error { color: #a4262c; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Dashboard - Capa de Presentación</h1>
+        <p>Bienvenido al frontend estático del proyecto. Esta aplicación Nginx se comunica con el backend Node.js, el cual a su vez consulta la base de datos MySQL en Azure.</p>
+        
+        <div class="config-box">
+            <label for="apiUrl"><strong>URL del Backend (API Endpoint):</strong></label>
+            <input type="text" id="apiUrl" value="http://backend-ord-54162.centralus.cloudapp.azure.com:3000/api/data" placeholder="Ej: http://backend-ord-54162.centralus.cloudapp.azure.com:3000/api/data">
+            <small style="color: #666; display: block; margin-top: 5px;">* Configurado con la URL pública de Azure (Sanitizada).</small>
+        </div>
+
+        <div class="status" id="status">Cargando datos automáticamente...</div>
+        
+        <h2>Resultados desde la Base de Datos (JSON):</h2>
+        <pre id="result">// Consultando MySQL en Azure...</pre>
+    </div>
+
+    <script>
+        // Función para cargar los datos
+        async function fetchData() {
+            const resultDiv = document.getElementById('result');
+            const statusDiv = document.getElementById('status');
+            const apiUrl = document.getElementById('apiUrl').value;
+            
+            resultDiv.innerText = '// Cargando datos...';
+            statusDiv.innerText = 'Conectando al backend en Azure...';
+            statusDiv.className = 'status';
+            
+            try {
+                const response = await fetch(apiUrl);
+                if (!response.ok) {
+                    throw new Error(`Error HTTP! status: ${response.status}`);
+                }
+                const data = await response.json();
+                resultDiv.innerText = JSON.stringify(data, null, 4);
+                statusDiv.innerText = '¡Conexión exitosa con MySQL!';
+                statusDiv.className = 'status success';
+            } catch (error) {
+                resultDiv.innerText = '// Error en la petición:\n' + error.message;
+                statusDiv.innerText = 'Error de conexión. Verifica la base de datos.';
+                statusDiv.className = 'status error';
+            }
+        }
+
+        // Cargar automáticamente al abrir la página
+        window.onload = fetchData;
+    </script>
+</body>
+</html>
